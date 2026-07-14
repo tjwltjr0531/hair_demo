@@ -1,0 +1,86 @@
+{
+  "long_layered": {
+    "top_center": [
+      300,
+      90
+    ],
+    "left_temple": [
+      185,
+      190
+    ],
+    "right_temple": [
+      415,
+      190
+    ]
+  },
+  "short_bob": {
+    "top_center": [
+      300,
+      90
+    ],
+    "left_temple": [
+      185,
+      190
+    ],
+    "right_temple": [
+      415,
+      190
+    ]
+  },
+  "pixie_short": {
+    "top_center": [
+      300,
+      90
+    ],
+    "left_temple": [
+      185,
+      190
+    ],
+    "right_temple": [
+      415,
+      190
+    ]
+  },
+  "side_swept_bangs_medium": {
+    "top_center": [
+      300,
+      90
+    ],
+    "left_temple": [
+      185,
+      190
+    ],
+    "right_temple": [
+      415,
+      190
+    ]
+  },
+  "curtain_bangs_long": {
+    "top_center": [
+      300,
+      90
+    ],
+    "left_temple": [
+      185,
+      190
+    ],
+    "right_temple": [
+      415,
+      190
+    ]
+  },
+  "long_straight": {
+    "top_center": [
+      300,
+      90
+    ],
+    "left_temple": [
+      185,
+      190
+    ],
+    "right_temple": [
+      415,
+      190
+    ]
+  }
+}

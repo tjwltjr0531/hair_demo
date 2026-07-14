@@ -1,0 +1,12 @@
+# 가상환경
+.venv/
+
+# 파이썬
+__pycache__/
+*.py[cod]
+
+# 입력 사진 및 결과물 — 데이터셋 사진은 저작권이 있어 저장소에 포함하지 않는다.
+input/*
+!input/.gitkeep
+result*.png
+demo_before_after.png
