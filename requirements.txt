@@ -1,3 +1,6 @@
-mediapipe==0.10.9
+# mediapipe 1.0 에서 레거시 mp.solutions 가 제거됐습니다.
+# landmarks.py / hair_mask.py 가 이를 사용하므로 0.10.x 로 제한합니다.
+# 0.10.9 와 0.10.14 에서 동작을 확인했습니다.
+mediapipe>=0.10.9,<1.0
 opencv-python-headless>=4.8
 numpy>=1.24

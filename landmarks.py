@@ -3,8 +3,8 @@
 
 mediapipe의 레거시 solutions API(mp.solutions.face_mesh)를 사용합니다.
 이 API는 모델 파일이 파이썬 패키지 안에 내장되어 있어 별도 다운로드 없이
-오프라인으로 동작합니다 (mediapipe>=0.10.9 에서 확인됨. 0.10.1x 이후 일부
-버전은 solutions API가 빠져 있을 수 있으니 requirements.txt의 버전을 유지하세요).
+오프라인으로 동작합니다. solutions API는 mediapipe 1.0 에서 제거됐으므로
+0.10.x 계열을 유지해야 합니다 (0.10.9 / 0.10.14 에서 동작 확인).
 """
 from dataclasses import dataclass
 from typing import Optional
