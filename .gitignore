@@ -1,12 +1,25 @@
-# 가상환경
-.venv/
-
 # 파이썬
 __pycache__/
 *.py[cod]
+.venv/
+venv/
 
-# 입력 사진 및 결과물 — 데이터셋 사진은 저작권이 있어 저장소에 포함하지 않는다.
+# 데이터셋·모델 (용량이 커서 저장소에 두지 않음)
+# datasets/  : 얼굴형 분류 학습용 사진 (약 550MB)
+# models/    : hair_segmenter.tflite, lama_fp32.onnx 등 (약 200MB)
+#              README 의 링크에서 받아 두면 됩니다.
+datasets/
+models/
+
+# 추출된 헤어 에셋 (extract_hair_assets.py 로 재생성 가능, 약 31MB)
+assets/khair/
+
+# 전달용 묶음·결과물
+*.zip
+result*.png
+out*.png
+check*.png
+
+# 입력 사진
 input/*
 !input/.gitkeep
-result*.png
-demo_before_after.png
