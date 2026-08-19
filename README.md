@@ -36,12 +36,12 @@ python main.py --list-styles
 
 ## 알려진 한계 (실서비스 전환 시 교체할 부분)
 
-1. **헤어스타일 에셋**: 현재는 실제 사진이 아니라 절차적으로 그린 실루엣입니다.
-   실서비스에서는 투명 배경으로 세그멘테이션된 실제 헤어스타일 사진과, 각 이미지의
-   정수리/좌우 관자놀이 좌표(anchor)를 `assets/anchors.json` 형식으로 준비해야 합니다.
-2. **헤어 마스킹**: `hair_mask.py`는 실제 헤어 세그멘테이션 모델(BiSeNet 계열 등) 대신
-   실루엣+기하학적 휴리스틱을 사용합니다. `estimate_hair_mask` 함수 시그니처만 유지한 채
-   내부 구현을 실제 모델 추론으로 교체하면 나머지 파이프라인은 그대로 재사용됩니다.
+1. **헤어스타일 에셋**: K-hairstyle(hqset) 라벨에서 추출한 실제 사진 컷아웃을 씁니다
+   (`extract_hair_assets.py`). 다만 원천 이미지 압축 해제가 일부만 끝나 있어
+   31개 클래스 중 8개 클래스분만 확보돼 있습니다 (여성 6종 36장 / 남성 5종 25장).
+2. **헤어 마스킹**: MediaPipe 헤어 세그멘테이션 모델(`models/hair_segmenter.tflite`)을
+   사용합니다. 모델 파일이 없으면 기하학적 휴리스틱으로 자동 폴백하는데, 품질 차이가
+   매우 크므로 반드시 받아두세요 (`hair_mask.MODEL_URL`).
 3. **얼굴형 분류 정확도**: `face_shape.py`는 라벨링된 얼굴 사진 4,053장으로 학습한
    다항 로지스틱회귀이며, 학습에 쓰지 않은 812장 기준 정확도는 **54.6%**입니다
    (5종 무작위 추측 = 20%). 얼굴형별로는 long 66%, square 66%, round 53%,
@@ -54,6 +54,49 @@ python main.py --list-styles
    - 특징을 3개(비율)에서 14개(윤곽선 폭 프로파일 + 길이비 + 턱끝 각도)로 늘렸을 때
      47.5% -> 54.6%로 올랐습니다. 제곱항 추가는 oval을 37%->48%로 올렸지만 heart를
      51%->30%로 무너뜨려 전체적으로 손해라 채택하지 않았습니다.
-4. **합성 방식**: affine 워핑 + 알파 블렌딩 방식이라 조명/각도 차이가 큰 사진에서는
-   합성 경계가 부자연스러울 수 있습니다. 품질을 높이려면 Stable Diffusion +
-   ControlNet(+ IP-Adapter) 기반 인페인팅으로 교체하는 것을 다음 단계로 추천합니다.
+4. **합성 방식**: affine 워핑 + 알파 블렌딩이라 한계가 분명합니다. 남의 머리 픽셀을
+   그대로 늘려 붙이므로 원본의 조명과 모발 질감이 따라오고, 3점 어파인이라 고개 각도를
+   반영하지 못합니다. 조명/색 통계 이전과 포아송 블렌딩을 시도했으나 둘 다 실패했고
+   (전자는 스타일 고유의 머리색을 덮어써 검은 머리가 은발이 됨, 후자는 얼굴이 어두워짐),
+   원인이 파라미터가 아니라 방식에 있음을 확인했습니다.
+   기존 머리를 지우는 부분만 LaMa 인페인팅으로 교체해 개선했습니다(아래 참조).
+   더 자연스러운 결과가 필요하면 `run_diffusion.py`(확산 인페인팅) 경로를 쓰세요.
+
+
+## 두 가지 합성 경로
+
+| | `main.py` (어파인) | `run_diffusion.py` (확산) |
+|---|---|---|
+| 방식 | 컷아웃을 3점 어파인 워핑 후 알파 합성 | 마스크 안을 SD 인페인팅으로 재생성 |
+| 하드웨어 | CPU로 충분 (장당 약 6초) | **NVIDIA GPU 필요** |
+| 스타일 재현 | 컷아웃 그대로 | 프롬프트 + IP-Adapter 참조 |
+| 자연스러움 | 붙여넣은 티가 남음 | 한 장면 안에서 생성되어 경계·조명이 맞음 |
+
+### 어파인 경로 (기본)
+
+```bash
+python main.py --image input/photo.jpg --style bob
+python main.py --image input/photo.jpg --assets-dir assets/khair/male
+python main.py --list-styles
+```
+
+기존 머리 제거에 LaMa(ONNX)를 씁니다. `models/lama_fp32.onnx`가 없으면
+`cv2.inpaint`로 자동 폴백합니다. 인물 실루엣 바깥만 LaMa에 맡기는데,
+전체를 맡기면 모델이 원래 머리를 다시 그려버리기 때문입니다.
+
+### 확산 경로 (GPU)
+
+```bash
+pip install -r requirements-gpu.txt
+python run_diffusion.py --image input/photo.jpg --style bob
+python run_diffusion.py --image input/photo.jpg --style bob --mask-only   # GPU 없이 마스크 확인
+```
+
+주요 인자
+- `--ip-scale` (기본 0.6) — 참조 컷아웃을 얼마나 따를지. 높이면 스타일 재현↑ 자연스러움↓
+- `--halo` (기본 0.22) — 머리 주변으로 다시 그릴 여유. 원본보다 긴 스타일이면 키우세요
+- `--no-ip-adapter` — 참조 없이 프롬프트만으로 생성
+- `--steps`, `--guidance`, `--seed`
+
+`--mask-only`는 torch 없이 동작하므로, GPU에 올리기 전에 마스크가 맞는지
+CPU에서 먼저 확인할 수 있습니다.
