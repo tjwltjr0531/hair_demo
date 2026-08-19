@@ -1,0 +1,11 @@
+# 확산 인페인팅 경로 (run_diffusion.py) 전용. NVIDIA GPU 환경에서 설치하세요.
+# 기본 requirements.txt 를 먼저 설치한 뒤 이 파일을 추가로 설치합니다.
+#
+# torch 는 CUDA 버전에 맞춰 공식 인덱스에서 받는 것이 안전합니다. 예:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+torch>=2.1
+diffusers>=0.27          # load_ip_adapter 지원
+transformers>=4.38       # IP-Adapter 이미지 인코더
+accelerate>=0.27
+safetensors>=0.4
+Pillow>=10
